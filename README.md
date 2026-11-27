@@ -44,15 +44,21 @@ Prepend the proxy url to your request, for instance
 ```
 http://localhost:5555/https://www.someapi.com?par=val
 ```
-All your request headers and data are forwarded. 
+All your request headers and data are forwarded.
 
 The only hardcoded request headers are Host, Origin and Referer so to match the requested api.
+Hop-by-hop headers and body framing headers (Content-Length, Transfer-Encoding, Accept-Encoding) are recalculated by the proxy.
 
-Response headers will include 
+Response headers will include
 ```
- access-control-allow-headers: *
- access-control-allow-origin: *
- access-control-allow-methods: *
+ access-control-allow-origin: <the origin that called the proxy>
+ access-control-allow-credentials: true
 ```
+so both plain and credentialed (cookies / `withCredentials`) requests work.
+`OPTIONS` preflights are answered with `204` and echo back the requested method and headers,
+plus `access-control-allow-private-network: true` for Chrome's Local Network Access checks.
+
+Every request, preflights included, is logged to stdout as `METHOD /url`.
+
 
 
